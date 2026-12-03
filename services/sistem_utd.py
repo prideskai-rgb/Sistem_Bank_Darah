@@ -2,16 +2,11 @@
 
 Lapisan web hanya bicara dengan class ini (tampilan bisa diganti tanpa mengubah logika).
 """
-from datetime import date, timedelta
-
 from aturan import parameter
 from aturan.aturan_standar import AturanKelayakanStandar
 from models.donor import Donor
-from models.golongan_darah import GolonganDarah
-from models.hasil_pendonoran import HasilPendonoran
-from models.kantong_darah import KantongDarah
 from models.komponen_darah import buat_komponen
-from models.status import JenisKelamin
+from services.data_demo import isi_data_demo
 from services.pendonoran import Pendonoran
 from services.permintaan_darah import PermintaanDarah
 from services.stok_darah import StokDarah
@@ -86,30 +81,8 @@ class SistemUTD:
 
     # --- data demo ---------------------------------------------------------
     def isi_data_demo(self, hari_ini):
-        """Isi data fiktif: ada kantong aman, hampir kedaluwarsa, dan sudah kedaluwarsa."""
-        masa_sel = buat_komponen("Sel Darah Merah").masa_simpan()
-        masa_plasma = buat_komponen("Plasma").masa_simpan()
-        contoh = [  # nama, golongan, jenis kelamin, berat, komponen, hari sejak donor
-            ("Andi Wijaya", GolonganDarah.O_POSITIF, JenisKelamin.LAKI_LAKI, 68, "Sel Darah Merah", 5),
-            ("Sari Lestari", GolonganDarah.A_POSITIF, JenisKelamin.PEREMPUAN, 55, "Sel Darah Merah", masa_sel - 3),
-            ("Budi Hartono", GolonganDarah.B_POSITIF, JenisKelamin.LAKI_LAKI, 72, "Sel Darah Merah", masa_sel + 4),
-            ("Dewi Anggraini", GolonganDarah.AB_POSITIF, JenisKelamin.PEREMPUAN, 58, "Plasma", 10),
-            ("Rahmat Hidayat", GolonganDarah.O_NEGATIF, JenisKelamin.LAKI_LAKI, 75, "Sel Darah Merah", 12),
-            ("Maya Putri", GolonganDarah.A_NEGATIF, JenisKelamin.PEREMPUAN, 52, "Plasma", masa_plasma - 4),
-        ]
-        for nama, golongan, kelamin, berat, nama_komponen, hari_lalu in contoh:
-            lahir = date(hari_ini.year - 26, 6, 15)
-            donor = self.daftarkan_donor(nama, lahir, kelamin, berat, golongan)
-            tanggal = hari_ini - timedelta(days=hari_lalu)
-            # Dibuat langsung (tanpa Pendonoran/aturan) agar data demo tidak bergantung pada kode lain.
-            kantong = KantongDarah(self._buat_id("K", self._repositori.semua_kantong()),
-                                   self._buat_id("P", self._repositori.semua_pendonoran()),
-                                   golongan, tanggal, buat_komponen(nama_komponen))
-            donor.tambah_riwayat(tanggal)
-            self._repositori.simpan_donor(donor)
-            self._repositori.simpan_pendonoran(
-                HasilPendonoran(kantong.id_pendonoran, donor.id_donor, tanggal, nama_komponen, kantong=kantong))
-            self.stok.tambah_kantong(kantong)
+        """Isi data fiktif. Isinya ada di services/data_demo.py (SRP)."""
+        isi_data_demo(self._repositori, self.stok, hari_ini)
 
     def kosongkan(self):
         self._repositori.kosongkan()
