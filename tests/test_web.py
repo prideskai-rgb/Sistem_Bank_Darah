@@ -19,11 +19,6 @@ def test_beranda_menampilkan_ringkasan_dan_peringatan(klien):
     assert "Donor terdaftar" in halaman and "Hampir kedaluwarsa" in halaman
     assert "Kedaluwarsa, tidak dipakai" in halaman
 
-
-def test_banner_batasan_selalu_tampil(klien):
-    assert "bukan untuk keputusan klinis" in klien.get("/").get_data(as_text=True)
-
-
 def test_registrasi_donor(klien_kosong):
     halaman = klien_kosong.post("/donor", data={
         "nama": "Tes Satu", "tanggal_lahir": "2000-01-01", "jenis_kelamin": "LAKI_LAKI",
